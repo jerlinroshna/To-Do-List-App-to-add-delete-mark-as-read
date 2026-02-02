@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>To Do List App</title>
+
+<style>
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    font-family: Arial, sans-serif;
+}
+
+.wrapper {
+    width: 400px;
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.header h2 {
+    margin: 5px 0;
+}
+
+.input-box {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+input[type="text"] {
+    flex: 1;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 10px 14px;
+    border: none;
+    border-radius: 6px;
+    background: #5c7cfa;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #364fc7;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 20px;
+}
+
+li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f1f3f5;
+    padding: 10px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+}
+
+.task {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+}
+
+.completed span {
+    text-decoration: line-through;
+    color: gray;
+}
+
+.delete {
+    background: #fa5252;
+    padding: 5px 8px;
+    border-radius: 5px;
+}
+
+.delete:hover {
+    background: #e03131;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+    <div class="header">
+        <h2>To Do List App</h2>
+    </div>
+
+    <div class="input-box">
+        <input type="text" id="taskInput" placeholder="Enter task">
+        <button id="addBtn">Add</button>
+    </div>
+
+    <ul id="taskList"></ul>
+</div>
+
+<script>
+const input = document.getElementById("taskInput")
+const addBtn = document.getElementById("addBtn")
+const list = document.getElementById("taskList")
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || []
+
+function save() {
+    localStorage.setItem("tasks", JSON.stringify(tasks))
+}
+
+function render() {
+    list.innerHTML = ""
+    tasks.forEach((task, index) => {
+        const li = document.createElement("li")
+        if (task.done) li.classList.add("completed")
+
+        const taskBox = document.createElement("div")
+        taskBox.className = "task"
+
+        const check = document.createElement("input")
+        check.type = "checkbox"
+        check.checked = task.done
+        check.onchange = () => {
+            task.done = check.checked
+            save()
+            render()
+        }
+
+        const text = document.createElement("span")
+        text.textContent = task.name
+
+        const del = document.createElement("button")
+        del.textContent = "Delete"
+        del.className = "delete"
+        del.onclick = () => {
+            tasks.splice(index, 1)
+            save()
+            render()
+        }
+
+        taskBox.appendChild(check)
+        taskBox.appendChild(text)
+        li.appendChild(taskBox)
+        li.appendChild(del)
+        list.appendChild(li)
+    })
+}
+
+addBtn.onclick = () => {
+    const value = input.value.trim()
+    if (!value) return
+    tasks.push({ name: value, done: false })
+    input.value = ""
+    save()
+    render()
+}
+
+render()
+</script>
+
+</body>
+</html>
